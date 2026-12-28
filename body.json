@@ -1,0 +1,9 @@
+  {
+      "id": "67",
+      "name": "Dad",
+      "gender": "Male",
+      "courses": [
+        "Java",
+        "Rest assured"
+      ]
+    }
