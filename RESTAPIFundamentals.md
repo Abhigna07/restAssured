@@ -93,9 +93,49 @@ means the requested resource could not be found.
 | **PUT** | Create or replace the representation of a resource at a known URL. | `PUT /bookings/123` |
 | **PATCH** | Apply a partial modification to a resource. | `PATCH /bookings/123` |
 | **DELETE** | Remove a resource. | `DELETE /bookings/123` |
+| **OPTIONS** | Find out which communication options are available for a resource. | `OPTIONS /bookings/123` |
 
-GET is a safe method: it is intended for retrieval, not a requested state
-change. GET, PUT, and DELETE are **idempotent**, meaning repeated identical
-requests have the same intended effect as one request. Their responses may
-still differ. POST is generally not idempotent; PATCH may or may not be,
+GET and OPTIONS are safe methods: they are not intended to request a state
+change. GET, OPTIONS, PUT, and DELETE are **idempotent**, meaning repeated
+identical requests have the same intended effect as one request. Their responses
+may still differ. POST is generally not idempotent; PATCH may or may not be,
 depending on the update.
+
+### OPTIONS and CORS
+
+An OPTIONS request can discover the methods a resource supports. A server may
+include an `Allow` header in its response:
+
+```http
+OPTIONS /bookings/123 HTTP/1.1
+Host: api.example.com
+```
+
+```http
+HTTP/1.1 204 No Content
+Allow: GET, PUT, PATCH, DELETE, OPTIONS
+```
+
+Browsers also use OPTIONS for a **CORS preflight** before certain cross-origin
+requests. The preflight asks whether the server permits the origin, method, and
+any requested headers. For example:
+
+```http
+OPTIONS /bookings/123 HTTP/1.1
+Host: api.example.com
+Origin: https://app.example.com
+Access-Control-Request-Method: PATCH
+Access-Control-Request-Headers: content-type
+```
+
+```http
+HTTP/1.1 204 No Content
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Methods: GET, PATCH, OPTIONS
+Access-Control-Allow-Headers: Content-Type
+```
+
+The browser sends the actual request only if the preflight succeeds. The
+`Allow` header describes supported methods; the `Access-Control-Allow-*`
+headers specify cross-origin permissions. CORS is not a substitute for API
+authentication or authorization.
