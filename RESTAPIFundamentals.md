@@ -139,3 +139,104 @@ The browser sends the actual request only if the preflight succeeds. The
 `Allow` header describes supported methods; the `Access-Control-Allow-*`
 headers specify cross-origin permissions. CORS is not a substitute for API
 authentication or authorization.
+
+### What do the HTTP status code classes 1xx through 5xx mean?
+
+The first digit indicates the broad result of an HTTP request:
+
+| Class | Meaning | Examples |
+| --- | --- | --- |
+| **1xx — Informational** | The request was received and processing is continuing. | `100 Continue` |
+| **2xx — Success** | The request was successfully received and handled. | `200 OK`, `201 Created`, `204 No Content` |
+| **3xx — Redirection** | The client needs to take an additional action, often following a redirect or using a cached response. | `301 Moved Permanently`, `302 Found`, `304 Not Modified` |
+| **4xx — Client error** | The request has a problem, such as invalid input, missing authentication, or a missing resource. | `400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found` |
+| **5xx — Server error** | The server failed to complete an otherwise valid request. | `500 Internal Server Error`, `502 Bad Gateway`, `503 Service Unavailable` |
+
+Interview tip: `401 Unauthorized` means authentication is missing or invalid;
+`403 Forbidden` means the server understood the request but refuses access.
+`201 Created` commonly includes a `Location` header identifying the new
+resource.
+
+### What are HTTP headers?
+
+HTTP headers are metadata sent with a request or response. They describe the
+message, its body, authentication, caching, or connection behavior. For
+example, `Authorization` can carry credentials, `Cache-Control` influences
+caching, and `Location` can identify a created or redirected resource. Headers
+are distinct from the body, which contains the resource representation or other
+message data.
+
+### What is the difference between Content-Type and Accept?
+
+`Content-Type` describes the format of the body being sent in the current
+message. For example, a JSON request body can use
+`Content-Type: application/json`.
+
+`Accept` tells the server which response formats the client can handle. For
+example, `Accept: application/json` asks for a JSON response. A server may
+respond with `415 Unsupported Media Type` when it cannot process the request
+body's media type, or `406 Not Acceptable` when it cannot provide an acceptable
+response format.
+
+In short: `Content-Type` is what I am sending; `Accept` is what I can receive.
+
+### What is the difference between a URL, URI, and endpoint?
+
+A **URI (Uniform Resource Identifier)** identifies a resource. A **URL
+(Uniform Resource Locator)** identifies a resource and indicates how or where
+to access it; a URL is a type of URI.
+
+An **API endpoint** is an address where an API exposes a resource or operation.
+In common usage, it is described by the HTTP method and URL together. For
+example, `GET https://api.example.com/bookings/123` is the endpoint for
+retrieving booking 123.
+
+### What is the difference between path parameters and query parameters?
+
+Path parameters are part of the URL path and commonly identify a specific
+resource. For example, in `GET /bookings/123`, `123` identifies the booking.
+
+Query parameters follow `?` and commonly filter, sort, search, or paginate a
+collection. For example, `GET /bookings?status=confirmed&page=2` filters and
+pages the bookings collection.
+
+As a rule of thumb, use the path to identify the resource and the query string
+to refine the request.
+
+### What does statelessness mean in REST?
+
+Each request must contain the information the server needs to process it,
+including authentication information when required. The server does not depend
+on remembering a client's previous request or session to understand the
+current request. Statelessness does not mean the server cannot store resource
+data; it means request-to-request conversation state is not required.
+
+### What do safe methods and idempotency mean?
+
+A **safe** method is intended to retrieve information without changing
+application state. `GET`, `HEAD`, and `OPTIONS` are safe methods.
+
+An **idempotent** method has the same intended effect when the same request is
+made once or multiple times. `GET`, `HEAD`, `OPTIONS`, `PUT`, and `DELETE` are
+idempotent. For example, repeating a delete still leaves the resource deleted,
+even if the later response differs. `POST` is generally not idempotent because
+repeating a create request could create multiple resources; `PATCH` may or may
+not be idempotent depending on the operation.
+
+Safe and idempotent are different properties: `DELETE` is idempotent but not
+safe. Idempotency is useful for safely retrying requests after network errors,
+and APIs may provide idempotency keys for operations such as payments.
+
+### What is the difference between JSON and XML?
+
+JSON and XML are text-based formats for representing structured data. JSON
+uses objects, arrays, and primitive values; XML uses nested elements and
+attributes.
+
+JSON is often compact and commonly used by modern web APIs. XML is more
+verbose, supports attributes and mature schema tooling such as XSD, and is
+often found in SOAP or established integrations. Neither is always better:
+choose based on the API contract, client compatibility, tooling, and
+requirements. An HTTP API can support either format using media types such as
+`application/json` and `application/xml`.
+
