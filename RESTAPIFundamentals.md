@@ -89,17 +89,18 @@ means the requested resource could not be found.
 | Method | Common use | Example |
 | --- | --- | --- |
 | **GET** | Retrieve a resource or collection. | `GET /bookings/123` |
+| **HEAD** | Retrieve the response headers without the response body. | `HEAD /bookings/123` |
 | **POST** | Submit data, often to create a resource. | `POST /bookings` |
 | **PUT** | Create or replace the representation of a resource at a known URL. | `PUT /bookings/123` |
 | **PATCH** | Apply a partial modification to a resource. | `PATCH /bookings/123` |
 | **DELETE** | Remove a resource. | `DELETE /bookings/123` |
 | **OPTIONS** | Find out which communication options are available for a resource. | `OPTIONS /bookings/123` |
 
-GET and OPTIONS are safe methods: they are not intended to request a state
-change. GET, OPTIONS, PUT, and DELETE are **idempotent**, meaning repeated
-identical requests have the same intended effect as one request. Their responses
-may still differ. POST is generally not idempotent; PATCH may or may not be,
-depending on the update.
+GET, HEAD, and OPTIONS are safe methods: they are not intended to request a
+state change. GET, HEAD, OPTIONS, PUT, and DELETE are **idempotent**, meaning
+repeated identical requests have the same intended effect as one request. Their
+responses may still differ. POST is generally not idempotent; PATCH may or may
+not be, depending on the update.
 
 ### OPTIONS and CORS
 
