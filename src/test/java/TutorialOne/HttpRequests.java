@@ -16,7 +16,7 @@ public class HttpRequests {
 		
 		given()
 		.when()
-		.get("http://localhost:3000/school")
+		.get("https://reqres.in/api/users?page=2")
 		.then()
 		//.statusCode(200)
 		//.body("id",contains(2))
@@ -24,7 +24,7 @@ public class HttpRequests {
 		
 		}
 	
-	//@Test(priority=2)
+	@Test(priority=2)
 	void createUser()
 	{
 		
@@ -42,7 +42,7 @@ public class HttpRequests {
 		
 	}
 	
-	//@Test(priority=3, dependsOnMethods= {"createUser"})
+	@Test(priority=3, dependsOnMethods= {"createUser"})
 	
 	void updateUser()
 	
@@ -62,11 +62,9 @@ public class HttpRequests {
 		
 	}
 	
-	//@Test(priority=4)
+	@Test(priority=4, dependsOnMethods= {"createUser"})
 	
 	void deleteUser()
-	
-	
 	
 	{
 		given()
