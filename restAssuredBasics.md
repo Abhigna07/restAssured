@@ -273,8 +273,13 @@ The request logging methods include:
 | `.log().headers()` | Request headers only. |
 | `.log().body()` | Request body only. |
 | `.log().cookies()` | Request cookies only. |
-| `.log().parameters()` | Request parameters only. |
+| `.log().parameters()` / `.log().params()` | Request parameters only. |
+| `.log().everything()` | URI, HTTP method, headers, cookies, parameters, and request body. |
 | `.log().ifValidationFails()` | Print the request only if a response validation fails. |
+
+> **Note:** `.log().all()` logs the standard request details, while
+> `.log().everything()` logs the same details plus request parameters
+> (query, form, and path parameters).
 
 For a POST request, logging the body helps verify the JSON or XML sent to the
 server:
@@ -328,8 +333,9 @@ The response logging methods include:
 | `.log().headers()` | Response headers only. |
 | `.log().body()` | Response body only. |
 | `.log().cookies()` | Response cookies only. |
+| `.log().everything()` | Status line, response headers, cookies, and response body. |
 | `.log().ifStatusCodeIsEqualTo(500)` | Log the response only for the selected status code. |
-| `.log().ifStatusCodeMatches(Predicate)` | Log the response when a custom status-code predicate matches. |
+| `.log().ifStatusCodeMatches(Matcher)` | Log the response when a custom Hamcrest status-code matcher matches. |
 | `.log().ifError()` | Log the response for a 4xx or 5xx status code. |
 | `.log().ifValidationFails()` | Log the response only if a chained validation fails. |
 
@@ -343,18 +349,18 @@ given()
 .then()
     .statusCode(404)
     .log()
-    .ifStatusCodeMatches(statusCode -> statusCode >= 400);
+    .ifStatusCodeMatches(greaterThanOrEqualTo(400));
 ```
 
-Here, `statusCode -> statusCode >= 400` is the predicate. It receives the
-response status code and returns `true` for `4xx` or `5xx` responses. The
-response is therefore logged because `404` matches the predicate.
+Here, `greaterThanOrEqualTo(400)` is a Hamcrest matcher. It is applied to
+the response status code. The response is logged because `404` matches.
+Matchers can be imported with `org.hamcrest.Matchers.greaterThanOrEqualTo`.
 
-The same predicate can be stored separately for reuse:
+The same matcher can be stored separately for reuse:
 
 ```java
-Predicate<Integer> isErrorStatus =
-    statusCode -> statusCode >= 400;
+Matcher<Integer> isErrorStatus =
+    greaterThanOrEqualTo(400);
 
 given()
     .baseUri("https://api.example.com")
@@ -365,10 +371,11 @@ given()
     .ifStatusCodeMatches(isErrorStatus);
 ```
 
-This requires the Java Predicate import:
+This requires these imports:
 
 ```java
-import java.util.function.Predicate;
+import org.hamcrest.Matcher;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 ```
 
 For example, `.log().body()` prints only the received JSON or XML body:
